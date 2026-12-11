@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secretaría Jacarandá · Cuaderno SQL — I.E.S. Jacarandá (Brenes)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fraunces (Serif Editorial), Plus Jakarta Sans (UI) y JetBrains Mono (SQL) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Fraunces', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cream: '#FBF8F3',
+                        paper: '#FFFFFF',
+                        sand: '#F4EFE6',
+                        ink: '#262322',
+                        muted: '#6E665F',
+                        line: '#E6DFD5',
+                        jacaranda: '#3A6B5C',
+                        jacarandaLight: '#EDF5F2',
+                        blossom: '#5E4B8B',
+                        blossomLight: '#F3EFFA',
+                        terracotta: '#C84B31',
+                        terraLight: '#FDF2EF',
+                        saffron: '#D97706',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FBF8F3;
+            color: #262322;
+            background-image: radial-gradient(#E6DFD5 0.75px, transparent 0.75px);
+            background-size: 20px 20px;
+        }
+
+        /* Borde inferior dentado estilo ficha de secretaría */
+        .ticket-edge {
+            position: relative;
+        }
+        .ticket-edge::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -8px;
+            height: 8px;
+            background: linear-gradient(135deg, #FFFFFF 33.33%, transparent 33.33%) 0 0,
+                        linear-gradient(225deg, #FFFFFF 33.33%, transparent 33.33%) 0 0;
+            background-size: 16px 16px;
+            filter: drop-shadow(0 2px 1px rgba(38, 35, 34, 0.06));
+        }
+
+        @keyframes leafFlash {
+            0% { background-color: rgba(58, 107, 92, 0.20); }
+            100% { background-color: transparent; }
+        }
+        .leaf-flash {
+            animation: leafFlash 1.8s ease-out forwards;
+        }
+
+        .paper-code {
+            background-color: #F5EFE6;
+            caret-color: #3A6B5C;
+            tab-size: 4;
+            line-height: 1.65;
+        }
+
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #F4EFE6; }
+        ::-webkit-scrollbar-thumb { background: #D5CBBF; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #B8ABA0; }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col selection:bg-jacaranda/20 selection:text-jacaranda">
+
+    <!-- ===================================================================== -->
+    <!-- 1. BARRA SUPERIOR: ESCUDO I.E.S. JACARANDÁ + STEPPER + HISTORIAL      -->
+    <!-- ===================================================================== -->
+    <header class="bg-paper/95 backdrop-blur-sm border-b border-line sticky top-0 z-40 shadow-2xs">
+        <div class="max-w-[1560px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Emblema SVG I.E.S. Jacarandá + Título -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-cream border border-line p-0.5 shadow-2xs shrink-0 flex items-center justify-center" title="I.E.S. Jacarandá - Brenes (Sevilla)">
+                    <!-- SVG fiel al logotipo del I.E.S. Jacarandá (Brenes - Sevilla) -->
+                    <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <path id="topArc" d="M 16,60 A 44,44 0 1,1 104,60" />
+                            <path id="bottomArc" d="M 105,64 A 45,45 0 0,1 15,64" />
+                        </defs>
+                        <circle cx="60" cy="60" r="57" fill="#FFFFFF" stroke="#3A6B5C" stroke-width="1.5" />
+                        
+                        <!-- Texto circular superior e inferior -->
+                        <text font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="700" fill="#262322" letter-spacing="1.4">
+                            <textPath href="#topArc" startOffset="50%" text-anchor="middle">I.E.S. JACARANDÁ</textPath>
+                        </text>
+                        <text font-family="Plus Jakarta Sans, sans-serif" font-size="8.6" font-weight="700" fill="#262322" letter-spacing="1.2">
+                            <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">BRENES - SEVILLA</textPath>
+                        </text>
+
+                        <!-- Libro abierto con páginas verde suave -->
+                        <g transform="translate(26, 44)">
+                            <!-- Lomo y cubiertas inferiores -->
+                            <path d="M 2,32 Q 18,26 34,34 Q 50,26 66,32 L 62,38 Q 48,32 34,39 Q 20,32 6,38 Z" fill="#4D7C57" stroke="#262322" stroke-width="1.3" stroke-linejoin="round"/>
+                            <!-- Páginas izquierdas -->
+                            <path d="M 6,12 Q 20,8 34,16 L 34,34 Q 20,26 4,31 Z" fill="#E3F2C1" stroke="#262322" stroke-width="1.3" stroke-linejoin="round"/>
+                            <!-- Páginas derechas -->
+                            <path d="M 62,12 Q 48,8 34,16 L 34,34 Q 48,26 64,31 Z" fill="#D5ECA8" stroke="#262322" stroke-width="1.3" stroke-linejoin="round"/>
+                        </g>
+
+                        <!-- Rama diagonal de Jacarandá con hojas verdes -->
+                        <g stroke="#262322" stroke-width="1.2" stroke-linecap="round">
+                            <!-- Tallo curvo -->
+                            <path d="M 33,96 Q 48,66 84,26" fill="none" stroke-width="1.6" />
+                            <!-- Hoja basal -->
+                            <ellipse cx="42" cy="83" rx="5.5" ry="2.7" transform="rotate(15 42 83)" fill="#58B368" />
+                            <!-- Pares de foliolos de jacarandá -->
+                            <ellipse cx="48" cy="64" rx="5.5" ry="2.5" transform="rotate(-55 48 64)" fill="#45A259" />
+                            <ellipse cx="59" cy="70" rx="5.5" ry="2.5" transform="rotate(10 59 70)" fill="#58B368" />
+
+                            <ellipse cx="55" cy="54" rx="5.8" ry="2.5" transform="rotate(-55 55 54)" fill="#58B368" />
+                            <ellipse cx="66" cy="61" rx="5.8" ry="2.5" transform="rotate(10 66 61)" fill="#45A259" />
+
+                            <ellipse cx="62" cy="45" rx="5.8" ry="2.5" transform="rotate(-55 62 45)" fill="#45A259" />
+                            <ellipse cx="73" cy="52" rx="5.8" ry="2.5" transform="rotate(10 73 52)" fill="#58B368" />
+
+                            <ellipse cx="69" cy="36" rx="5.5" ry="2.4" transform="rotate(-55 69 36)" fill="#58B368" />
+                            <ellipse cx="79" cy="43" rx="5.5" ry="2.4" transform="rotate(10 79 43)" fill="#45A259" />
+
+                            <ellipse cx="76" cy="28" rx="5" ry="2.2" transform="rotate(-55 76 28)" fill="#45A259" />
+                            <ellipse cx="85" cy="34" rx="5" ry="2.2" transform="rotate(10 85 34)" fill="#58B368" />
+
+                            <!-- Hoja apical -->
+                            <ellipse cx="86" cy="23" rx="5.5" ry="2.4" transform="rotate(-42 86 23)" fill="#58B368" />
+                        </g>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="font-serif font-bold text-lg sm:text-xl tracking-tight text-ink">Secretaría Jacarandá</span>
+                        <span class="hidden sm:inline-block text-xs font-medium text-blossom italic font-serif">· Cuaderno SQL</span>
+                    </div>
+                    <p id="service-subtitle" class="text-[11px] uppercase tracking-wider text-jacaranda font-bold">I.E.S. Jacarandá · Brenes (Sevilla)</p>
+                </div>
+            </div>
+
+            <!-- Stepper Horizontal: 15 Trámites del Curso -->
+            <div class="flex items-center gap-1 overflow-x-auto py-1 max-w-full order-3 xl:order-2" id="orders-stepper" aria-label="Trámites del Curso">
+                <!-- Generado por JS -->
+            </div>
+
+            <!-- Botón Rápido Historial + Créditos + Reinicio -->
+            <div class="flex items-center gap-2.5 order-2 xl:order-3">
+                <button onclick="openHistoryDirectly()" class="flex items-center gap-2 bg-blossomLight hover:bg-blossom hover:text-white text-blossom border border-blossom/30 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer" title="Ver historial de sentencias ejecutadas">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span class="hidden sm:inline">Historial SQL</span>
+                    <span id="header-history-count" class="font-mono text-[11px] px-1.5 py-0.2 rounded-full bg-paper text-blossom border border-blossom/20">0</span>
+                </button>
+
+                <div class="flex items-center gap-2 bg-sand border border-line px-3 py-1.5 rounded-full">
+                    <i class="fa-solid fa-graduation-cap text-jacaranda text-sm"></i>
+                    <span id="stars-counter" class="font-mono font-bold text-xs text-ink">0 XP</span>
+                    <span class="text-line">|</span>
+                    <span id="completed-fraction" class="font-mono text-xs text-muted">0/15</span>
+                </div>
+
+                <button onclick="openResetModal()" title="Reiniciar cuaderno" class="w-8 h-8 rounded-full border border-line bg-paper hover:bg-terraLight hover:text-terracotta hover:border-terracotta/40 text-muted transition flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-rotate-left text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. LAYOUT ASIMÉTRICO DE 2 ZONAS (42% IZQUIERDA / 58% DERECHA)         -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 max-w-[1560px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- COLUMNA IZQUIERDA (5 cols): FICHA DE EXPEDIENTE + EDITOR SQL -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+
+            <!-- Ficha de Trámite Académico -->
+            <article class="bg-paper border border-line rounded-t-2xl p-5 sm:p-6 shadow-2xs ticket-edge">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-dashed border-line">
+                    <div class="flex items-center gap-2">
+                        <span id="order-number-badge" class="font-mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-sand text-ink border border-line">
+                            Trámite #01
+                        </span>
+                        <span id="order-tag" class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-blossomLight text-blossom border border-blossom/20">
+                            CREATE TABLE
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="order-points" class="font-mono text-xs font-semibold text-saffron">+100 XP</span>
+                        <span id="order-completed-badge" class="hidden text-xs font-semibold text-jacaranda bg-jacarandaLight border border-jacaranda/30 px-2.5 py-0.5 rounded-full">
+                            <i class="fa-solid fa-check mr-1"></i>Resuelto
+                        </span>
+                    </div>
+                </div>
+
+                <h1 id="order-title" class="font-serif text-2xl font-bold text-ink leading-snug mb-2">
+                    Cargando trámite...
+                </h1>
+                <p id="order-context" class="text-sm text-muted leading-relaxed mb-4"></p>
+
+                <!-- Requisitos Técnicos con Checkboxes -->
+                <div class="bg-cream/90 border border-line rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
+                            <i class="fa-solid fa-list-check text-jacaranda"></i> Requisitos de Secretaría
+                        </span>
+                        <button onclick="toggleChefHint()" class="text-xs font-semibold text-blossom hover:underline flex items-center gap-1 cursor-pointer">
+                            <i class="fa-regular fa-lightbulb"></i> Pista de Secretaría
+                        </button>
+                    </div>
+                    <ul id="order-checklist" class="space-y-2 text-xs sm:text-sm text-ink">
+                        <!-- Checkboxes generados por JS -->
+                    </ul>
+                </div>
+
+                <!-- Pista de Secretaría (Sintaxis puntual) -->
+                <div id="chef-hint-box" class="hidden mt-3 bg-blossomLight/60 border border-blossom/30 rounded-xl p-3.5">
+                    <div class="text-[11px] font-mono font-bold uppercase text-blossom mb-1">
+                        <i class="fa-solid fa-compass-drafting mr-1"></i> Plantilla de Referencia:
+                    </div>
+                    <pre id="chef-hint-code" class="font-mono text-xs text-ink whitespace-pre-wrap overflow-x-auto"></pre>
+                </div>
+            </article>
+
+            <!-- Cuaderno SQL -->
+            <div class="bg-paper border border-line rounded-2xl overflow-hidden shadow-2xs mt-1">
+                <div class="bg-sand/80 px-4 py-2.5 border-b border-line flex items-center justify-between">
+                    <div class="flex items-center gap-2 text-xs font-mono text-ink font-medium">
+                        <i class="fa-solid fa-terminal text-jacaranda"></i>
+                        <span>ies_jacaranda_brenes.sql</span>
+                    </div>
+                    <span class="text-[11px] font-mono text-muted">Ctrl + Enter</span>
+                </div>
+
+                <div class="p-3 paper-code">
+                    <textarea id="sql-input" rows="7" spellcheck="false"
+                        placeholder="-- Escribe aquí tu sentencia SQL para la Secretaría del I.E.S. Jacarandá..."
+                        class="w-full bg-transparent font-mono text-sm text-ink focus:outline-none resize-y leading-relaxed"></textarea>
+                </div>
+
+                <div class="bg-paper px-4 py-3 border-t border-line flex flex-wrap items-center justify-between gap-2">
+                    <button onclick="clearSqlEditor()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-muted hover:text-ink hover:bg-sand transition cursor-pointer">
+                        <i class="fa-solid fa-eraser mr-1"></i> Limpiar
+                    </button>
+
+                    <button onclick="submitOrderSQL()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-jacaranda hover:bg-[#2f584b] text-white shadow-xs transition transform active:scale-95 flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-stamp"></i> Ejecutar Sentencia (Ctrl+Enter)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Feedback de Validación -->
+            <div id="feedback-banner" class="hidden rounded-2xl p-4 border shadow-2xs transition-all">
+                <div class="flex items-start gap-3">
+                    <div id="fb-icon" class="mt-0.5 text-base"></div>
+                    <div class="flex-1">
+                        <h3 id="fb-title" class="font-bold text-sm mb-0.5"></h3>
+                        <p id="fb-message" class="text-xs sm:text-sm leading-relaxed"></p>
+                        <div id="fb-next-container" class="mt-3 hidden">
+                            <button onclick="goToNextOrder()" class="px-4 py-2 rounded-xl text-xs font-bold bg-jacaranda hover:bg-[#2f584b] text-white transition flex items-center gap-2 cursor-pointer">
+                                Siguiente Trámite <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- COLUMNA DERECHA (7 cols): ARCHIVADOR ACADÉMICO + HISTORIAL SQL -->
+        <section class="lg:col-span-7 flex flex-col">
+            
+            <!-- Pestañas del Archivador Físico -->
+            <div class="flex items-end justify-between gap-2 px-1 sm:px-2 overflow-x-auto">
+                <div class="flex items-end gap-1.5" role="tablist">
+                    <button id="tab-schema" onclick="switchArchiverTab('schema')"
+                        class="archiver-tab px-3.5 sm:px-4 py-2.5 rounded-t-xl font-semibold text-xs sm:text-sm border border-b-0 border-line bg-paper text-ink shadow-2xs transition flex items-center gap-2 cursor-pointer relative top-[1px] z-10 whitespace-nowrap">
+                        <i class="fa-solid fa-sitemap text-jacaranda"></i> Esquema
+                    </button>
+                    <button id="tab-data" onclick="switchArchiverTab('data')"
+                        class="archiver-tab px-3.5 sm:px-4 py-2.5 rounded-t-xl font-medium text-xs sm:text-sm border border-b-0 border-line bg-sand/80 text-muted hover:text-ink transition flex items-center gap-2 cursor-pointer whitespace-nowrap">
+                        <i class="fa-solid fa-table-list text-terracotta"></i> Datos en Tabla
+                        <span id="total-rows-badge" class="font-mono text-[10px] px-1.5 py-0.2 rounded-full bg-paper border border-line text-ink">0</span>
+                    </button>
+                    <button id="tab-history" onclick="switchArchiverTab('history')"
+                        class="archiver-tab px-3.5 sm:px-4 py-2.5 rounded-t-xl font-medium text-xs sm:text-sm border border-b-0 border-line bg-sand/80 text-muted hover:text-ink transition flex items-center gap-2 cursor-pointer whitespace-nowrap">
+                        <i class="fa-solid fa-clock-rotate-left text-blossom"></i> Historial SQL
+                        <span id="tab-history-badge" class="font-mono text-[10px] px-1.5 py-0.2 rounded-full bg-blossomLight border border-blossom/30 text-blossom font-bold">0</span>
+                    </button>
+                </div>
+
+                <span class="hidden md:inline-block text-[11px] font-mono text-muted pb-2">
+                    <i class="fa-solid fa-database mr-1 text-jacaranda"></i>ies_jacaranda_db
+                </span>
+            </div>
+
+            <!-- Contenedor Principal del Archivador -->
+            <div class="bg-paper border border-line rounded-2xl rounded-tl-none p-5 sm:p-6 shadow-2xs min-h-[560px]">
+                
+                <!-- Encabezado interno -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-line">
+                    <div>
+                        <h2 id="archiver-title" class="font-serif text-xl font-bold text-ink">Archivo Académico · I.E.S. Jacarandá</h2>
+                        <p id="archiver-subtitle" class="text-xs text-muted">Estructura de tablas, tipos de datos y reglas de integridad del centro.</p>
+                    </div>
+                    <span id="tables-count-pill" class="font-mono text-xs px-3 py-1 rounded-full bg-cream border border-line text-ink">
+                        0 tablas activas
+                    </span>
+                </div>
+
+                <!-- Vista A: Esquema y Restricciones -->
+                <div id="view-schema" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Tarjetas de tablas -->
+                </div>
+
+                <!-- Vista B: Datos en Tabla -->
+                <div id="view-data" class="hidden space-y-5">
+                    <!-- Tablas con registros vivos -->
+                </div>
+
+                <!-- Vista C: Historial Completo de Sentencias SQL -->
+                <div id="view-history" class="hidden flex flex-col gap-4">
+                    <!-- Barra de filtros y limpieza del historial -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-cream border border-line rounded-xl p-3">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="setHistoryFilter('ALL')" id="hfilter-ALL" class="hfilter-btn px-3 py-1 rounded-lg text-xs font-bold bg-ink text-white transition cursor-pointer">
+                                Todas (<span id="hcount-all">0</span>)
+                            </button>
+                            <button onclick="setHistoryFilter('OK')" id="hfilter-OK" class="hfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-paper text-jacaranda border border-line hover:bg-jacarandaLight transition cursor-pointer">
+                                Válidas (<span id="hcount-ok">0</span>)
+                            </button>
+                            <button onclick="setHistoryFilter('ERR')" id="hfilter-ERR" class="hfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-paper text-terracotta border border-line hover:bg-terraLight transition cursor-pointer">
+                                Errores (<span id="hcount-err">0</span>)
+                            </button>
+                        </div>
+
+                        <button onclick="clearHistoryLog()" class="px-3 py-1 rounded-lg text-xs font-semibold text-muted hover:text-terracotta hover:bg-terraLight transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-trash-can"></i> Vaciar historial
+                        </button>
+                    </div>
+
+                    <!-- Lista cronológica de intentos -->
+                    <div id="history-list" class="space-y-3 max-h-[450px] overflow-y-auto pr-1">
+                        <!-- Se renderiza dinámicamente -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast flotante para confirmaciones rápidas (ej. Copiado / Cargado en editor) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden bg-ink text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transition-all">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-text">Acción realizada</span>
+    </div>
+
+    <!-- MODAL DE CONFIRMACIÓN DE REINICIO -->
+    <div id="reset-modal" class="fixed inset-0 bg-ink/40 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-paper border border-line rounded-2xl max-w-md w-full p-6 shadow-xl">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full bg-terraLight text-terracotta flex items-center justify-center">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </div>
+                <h3 class="font-serif text-lg font-bold text-ink">¿Reiniciar el Cuaderno del I.E.S. Jacarandá?</h3>
+            </div>
+            <p class="text-sm text-muted mb-6 leading-relaxed">
+                Se restablecerán tus puntos XP, los 15 trámites volverán a estado pendiente, las tablas de <strong>ies_jacaranda_db</strong> quedarán vacías y se borrará el historial SQL.
+            </p>
+            <div class="flex justify-end gap-2.5 text-xs font-semibold">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-line bg-cream hover:bg-sand text-ink cursor-pointer">Cancelar</button>
+                <button onclick="confirmFullReset()" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-[#b23e26] text-white cursor-pointer">Sí, reiniciar todo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 15 MISIONES PRÁCTICAS AMBIENTADAS EN EL I.E.S. JACARANDÁ (BRENES - SEVILLA)
+        // =========================================================================
+        const ORDERS = [
+            // --- BLOQUE I: ESTRUCTURA DEL CENTRO (CREATE & CONSTRAINT) ---
+            {
+                id: 1,
+                service: 'Bloque I · Estructura del Centro (CREATE & CONSTRAINT)',
+                tag: 'CREATE TABLE',
+                title: '1. Registro de Departamentos Didácticos',
+                points: 100,
+                context: 'Iniciamos la digitalización de la Secretaría del I.E.S. Jacarandá en Brenes. Crea la tabla base para organizar los departamentos didácticos del instituto.',
+                specs: [
+                    'Crea la tabla <code>DEPARTAMENTOS</code>.',
+                    'Columna <code>id_dept</code>: <code>INT PRIMARY KEY</code>.',
+                    'Columna <code>nombre</code>: <code>VARCHAR(50) NOT NULL UNIQUE</code>.',
+                    'Columna <code>planta</code>: <code>INT DEFAULT 1</code>.'
+                ],
+                hint: `CREATE TABLE DEPARTAMENTOS (\n  id_dept INT PRIMARY KEY,\n  nombre VARCHAR(50) NOT NULL UNIQUE,\n  planta INT DEFAULT 1\n);`,
+                validateAndApply: (sql, db) => {
+                    if (!/create\s+table\s+departamentos\b/.test(sql)) return { ok: false, msg: 'Debes crear la tabla DEPARTAMENTOS.' };
+                    if (!/\bid_dept\b.*\bint\b.*primary\s+key/.test(sql)) return { ok: false, msg: 'Define "id_dept" como INT PRIMARY KEY.' };
+                    if (!/\bnombre\b.*\bvarchar\s*\(\s*50\s*\)/.test(sql)) return { ok: false, msg: 'La columna "nombre" debe ser VARCHAR(50).' };
+                    if (!/not\s+null/.test(sql) || !/unique/.test(sql)) return { ok: false, msg: 'Añade tanto NOT NULL como UNIQUE a la columna "nombre".' };
+                    if (!/\bplanta\b.*\bint\b.*default\s+1/.test(sql)) return { ok: false, msg: 'Define "planta" como INT DEFAULT 1.' };
+
+                    db.DEPARTAMENTOS = {
+                        flash: true,
+                        columns: [
+                            { name: 'id_dept', type: 'INT', constraints: ['PK'], isNew: true },
+                            { name: 'nombre', type: 'VARCHAR(50)', constraints: ['NOT NULL', 'UNIQUE'], isNew: true },
+                            { name: 'planta', type: 'INT', constraints: ['DEFAULT 1'], isNew: true }
+                        ],
+                        rows: []
+                    };
+                    return { ok: true, msg: 'Tabla DEPARTAMENTOS creada correctamente en la base de datos del instituto.' };
+                }
+            },
+            {
+                id: 2,
+                service: 'Bloque I · Estructura del Centro (CREATE & CONSTRAINT)',
+                tag: 'FOREIGN KEY & UNIQUE',
+                title: '2. Claustro de Profesores del Jacarandá',
+                points: 120,
+                context: 'Da de alta la tabla para el claustro docente, vinculando cada profesor con su departamento correspondiente mediante clave foránea.',
+                specs: [
+                    'Crea la tabla <code>PROFESORES</code>.',
+                    '<code>dni</code>: <code>CHAR(9) PRIMARY KEY</code>.',
+                    '<code>nombre</code>: <code>VARCHAR(80) NOT NULL</code>.',
+                    '<code>email</code>: <code>VARCHAR(100) UNIQUE</code>.',
+                    '<code>id_dept</code>: <code>INT</code> con <code>FOREIGN KEY (id_dept) REFERENCES DEPARTAMENTOS(id_dept)</code>.'
+                ],
+                hint: `CREATE TABLE PROFESORES (\n  dni CHAR(9) PRIMARY KEY,\n  nombre VARCHAR(80) NOT NULL,\n  email VARCHAR(100) UNIQUE,\n  id_dept INT,\n  FOREIGN KEY (id_dept) REFERENCES DEPARTAMENTOS(id_dept)\n);`,
+                validateAndApply: (sql, db) => {
+                    if (!/create\s+table\s+profesores\b/.test(sql)) return { ok: false, msg: 'Debes crear la tabla PROFESORES.' };
+                    if (!/\bdni\b.*\bchar\s*\(\s*9\s*\).*primary\s+key/.test(sql)) return { ok: false, msg: 'Define "dni" como CHAR(9) PRIMARY KEY.' };
+                    if (!/\bnombre\b.*\bvarchar\s*\(\s*80\s*\).*not\s+null/.test(sql)) return { ok: false, msg: 'Define "nombre" como VARCHAR(80) NOT NULL.' };
+                    if (!/\bemail\b.*\bvarchar\s*\(\s*100\s*\).*unique/.test(sql)) return { ok: false, msg: 'Define "email" como VARCHAR(100) UNIQUE.' };
+                    if (!/references\s+departamentos\s*\(\s*id_dept\s*\)/.test(sql)) return { ok: false, msg: 'Falta la clave foránea REFERENCES DEPARTAMENTOS(id_dept).' };
+
+                    db.PROFESORES = {
+                        flash: true,
+                        columns: [
+                            { name: 'dni', type: 'CHAR(9)', constraints: ['PK'], isNew: true },
+                            { name: 'nombre', type: 'VARCHAR(80)', constraints: ['NOT NULL'], isNew: true },
+                            { name: 'email', type: 'VARCHAR(100)', constraints: ['UNIQUE'], isNew: true },
+                            { name: 'id_dept', type: 'INT', constraints: ['FK → DEPARTAMENTOS'], isNew: true }
+                        ],
+                        rows: []
+                    };
+                    return { ok: true, msg: 'Tabla PROFESORES vinculada correctamente a DEPARTAMENTOS.' };
+                }
+            },
+            {
+                id: 3,
+                service: 'Bloque I · Estructura del Centro (CREATE & CONSTRAINT)',
+                tag: 'DEFAULT & CHECK',
+                title: '3. Censo de Alumnado de la Vega del Guadalquivir',
+                points: 120,
+                context: 'Nuestro instituto acoge estudiantes de Brenes y localidades vecinas como Villaverde del Río o Cantillana. Crea la tabla de alumnado con su localidad por defecto.',
+                specs: [
+                    'Crea la tabla <code>ALUMNADO</code>.',
+                    '<code>nia</code>: <code>INT PRIMARY KEY</code>.',
+                    '<code>nombre</code>: <code>VARCHAR(80) NOT NULL</code>.',
+                    '<code>localidad</code>: <code>VARCHAR(50) DEFAULT \'Brenes\'</code>.',
+                    '<code>edad</code>: <code>INT CHECK (edad >= 12)</code>.'
+                ],
+                hint: `CREATE TABLE ALUMNADO (\n  nia INT PRIMARY KEY,\n  nombre VARCHAR(80) NOT NULL,\n  localidad VARCHAR(50) DEFAULT 'Brenes',\n  edad INT CHECK (edad >= 12)\n);`,
+                validateAndApply: (sql, db) => {
+                    if (!/create\s+table\s+alumnado\b/.test(sql)) return { ok: false, msg: 'Debes crear la tabla ALUMNADO.' };
+                    if (!/\bnia\b.*\bint\b.*primary\s+key/.test(sql)) return { ok: false, msg: 'Define "nia" como INT PRIMARY KEY.' };
+                    if (!/\bnombre\b.*\bvarchar\s*\(\s*80\s*\).*not\s+null/.test(sql)) return { ok: false, msg: 'Define "nombre" como VARCHAR(80) NOT NULL.' };
+                    if (!/\blocalidad\b.*\bvarchar\s*\(\s*50\s*\).*default\s+['"]brenes['"]/.test(sql)) return { ok: false, msg: 'Establece localidad VARCHAR(50) DEFAULT \'Brenes\'.' };
+                    if (!/check\s*\(.*edad\s*>=\s*12.*\)/.test(sql)) return { ok: false, msg: 'Falta la restricción CHECK (edad >= 12).' };
+
+                    db.ALUMNADO = {
+                        flash: true,
+                        columns: [
+                            { name: 'nia', type: 'INT', constraints: ['PK'], isNew: true },
+                            { name: 'nombre', type: 'VARCHAR(80)', constraints: ['NOT NULL'], isNew: true },
+                            { name: 'localidad', type: 'VARCHAR(50)', constraints: ["DEFAULT 'Brenes'"], isNew: true },
+                            { name: 'edad', type: 'INT', constraints: ['CHECK (>=12)'], isNew: true }
+                        ],
+                        rows: []
+                    };
+                    return { ok: true, msg: 'Censo ALUMNADO configurado con localidad por defecto en Brenes.' };
+                }
+            },
+            {
+                id: 4,
+                service: 'Bloque I · Estructura del Centro (CREATE & CONSTRAINT)',
+                tag: 'CHECK (IN / >)',
+                title: '4. Catálogo de Módulos Formativos',
+                points: 120,
+                context: 'Registra la estructura de los módulos profesionales impartidos en los ciclos formativos del I.E.S. Jacarandá.',
+                specs: [
+                    'Crea la tabla <code>MODULOS</code>.',
+                    '<code>cod_mod</code>: <code>VARCHAR(10) PRIMARY KEY</code>.',
+                    '<code>titulo</code>: <code>VARCHAR(80) NOT NULL</code>.',
+                    '<code>horas</code>: <code>INT CHECK (horas > 0)</code>.',
+                    '<code>curso</code>: <code>INT CHECK (curso IN (1, 2))</code>.'
+                ],
+                hint: `CREATE TABLE MODULOS (\n  cod_mod VARCHAR(10) PRIMARY KEY,\n  titulo VARCHAR(80) NOT NULL,\n  horas INT CHECK (horas > 0),\n  curso INT CHECK (curso IN (1, 2))\n);`,
+                validateAndApply: (sql, db) => {
+                    if (!/create\s+table\s+modulos\b/.test(sql)) return { ok: false, msg: 'Debes crear la tabla MODULOS.' };
+                    if (!/\bcod_mod\b.*\bvarchar\s*\(\s*10\s*\).*primary\s+key/.test(sql)) return { ok: false, msg: 'Define "cod_mod" como VARCHAR(10) PRIMARY KEY.' };
+                    if (!/\btitulo\b.*\bvarchar\s*\(\s*80\s*\).*not\s+null/.test(sql)) return { ok: false, msg: 'Define "titulo" como VARCHAR(80) NOT NULL.' };
+                    if (!/check\s*\(.*horas\s*>\s*0.*\)/.test(sql)) return { ok: false, msg: 'Falta CHECK (horas > 0).' };
+                    if (!/check\s*\(.*curso\s+in\s*\(\s*1\s*,\s*2\s*\).*\)/.test(sql)) return { ok: false, msg: 'Falta CHECK (curso IN (1, 2)).' };
+
+                    db.MODULOS = {
+                        flash: true,
+                        columns: [
+                            { name: 'cod_mod', type: 'VARCHAR(10)', constraints: ['PK'], isNew: true },
+                            { name: 'titulo', type: 'VARCHAR(80)', constraints: ['NOT NULL'], isNew: true },
+                            { name: 'horas', type: 'INT', constraints: ['CHECK (>0)'], isNew: true },
+                            { name: 'curso', type: 'INT', constraints: ['CHECK (1,2)'], isNew: true }
+                        ],
+                        rows: []
+                    };
+                    return { ok: true, msg: 'Tabla MODULOS registrada en el plan de estudios.' };
+                }
+            },
+            {
+                id: 5,
+                service: 'Bloque I · Estructura del Centro (CREATE & CONSTRAINT)',
+                tag: 'PK COMPUESTA & 2 FK',
+                title: '5. Expediente de Matrículas',
+                points: 140,
+                context: 'Conecta a cada estudiante con los módulos en los que se matricula mediante una clave primaria compuesta y dos claves foráneas.',
+                specs: [
+                    'Crea la tabla <code>MATRICULAS</code>.',
+                    'Columnas: <code>nia INT</code>, <code>cod_mod VARCHAR(10)</code>, <code>convocatoria INT DEFAULT 1</code>.',
+                    'Clave primaria compuesta: <code>PRIMARY KEY (nia, cod_mod)</code>.',
+                    '<code>FOREIGN KEY (nia) REFERENCES ALUMNADO(nia)</code>.',
+                    '<code>FOREIGN KEY (cod_mod) REFERENCES MODULOS(cod_mod)</code>.'
+                ],
+                hint: `CREATE TABLE MATRICULAS (\n  nia INT,\n  cod_mod VARCHAR(10),\n  convocatoria INT DEFAULT 1,\n  PRIMARY KEY (nia, cod_mod),\n  FOREIGN KEY (nia) REFERENCES ALUMNADO(nia),\n  FOREIGN KEY (cod_mod) REFERENCES MODULOS(cod_mod)\n);`,
+                validateAndApply: (sql, db) => {
+                    if (!/create\s+table\s+matriculas\b/.test(sql)) return { ok: false, msg: 'Debes crear la tabla MATRICULAS.' };
+                    if (!/primary\s+key\s*\(\s*nia\s*,\s*cod_mod\s*\)/.test(sql)) return { ok: false, msg: 'Falta la clave primaria compuesta PRIMARY KEY (nia, cod_mod).' };
+                    if (!/references\s+alumnado\s*\(\s*nia\s*\)/.test(sql)) return { ok: false, msg: 'Falta FOREIGN KEY (nia) REFERENCES ALUMNADO(nia).' };
+                    if (!/references\s+modulos\s*\(\s*cod_mod\s*\)/.test(sql)) return { ok: false, msg: 'Falta FOREIGN KEY (cod_mod) REFERENCES MODULOS(cod_mod).' };
+
+                    db.MATRICULAS = {
+                        flash: true,
+                        columns: [
+                            { name: 'nia', type: 'INT', constraints: ['PK', 'FK → ALUMNADO'], isNew: true },
+                            { name: 'cod_mod', type: 'VARCHAR(10)', constraints: ['PK', 'FK → MODULOS'], isNew: true },
+                            { name: 'convocatoria', type: 'INT', constraints: ['DEFAULT 1'], isNew: true }
+                        ],
+                        rows: []
+                    };
+                    return { ok: true, msg: 'Tabla MATRICULAS creada con integridad referencial completa.' };
+                }
+            },
+            {
+                id: 6,
+                service: 'Bloque I · Estructura del Centro (CREATE & CONSTRAINT)',
+                tag: 'CREATE TABLE (Auxiliar)',
+                title: '6. Registro Provisional de Aulas de Guardia',
+                points: 100,
+                context: 'Durante las obras del ala norte, crea una tabla auxiliar llamada <code>AULAS_TEMP</code> para controlar los espacios provisionales.',
+                specs: [
+                    'Crea la tabla <code>AULAS_TEMP</code>.',
+                    '<code>cod_aula</code>: <code>VARCHAR(10) PRIMARY KEY</code>.',
+                    '<code>capacidad</code>: <code>INT</code>.'
+                ],
+                hint: `CREATE TABLE AULAS_TEMP (\n  cod_aula VARCHAR(10) PRIMARY KEY,\n  capacidad INT\n);`,
+                validateAndApply: (sql, db) => {
+                    if (!/create\s+table\s+aulas_temp\b/.test(sql)) return { ok: false, msg: 'Crea la tabla AULAS_TEMP.' };
+                    if (!/\bcod_aula\b.*\bvarchar\s*\(\s*10\s*\).*primary\s+key/.test(sql)) return { ok: false, msg: 'Define "cod_aula" como VARCHAR(10) PRIMARY KEY.' };
+                    if (!/\bcapacidad\b.*\bint\b/.test(sql)) return { ok: false, msg: 'Añade la columna "capacidad INT".' };
+
+                    db.AULAS_TEMP = {
+                        flash: true,
+                        columns: [
+                            { name: 'cod_aula', type: 'VARCHAR(10)', constraints: ['PK'], isNew: true },
+                            { name: 'capacidad', type: 'INT', constraints: [], isNew: true }
+                        ],
+                        rows: []
+                    };
+                    return { ok: true, msg: 'Tabla provisional AULAS_TEMP creada.' };
+                }
+            },
+
+            // --- BLOQUE II: REORGANIZACIÓN DE SECRETARÍA (ALTER & DROP) ---
+            {
+                id: 7,
+                service: 'Bloque II · Reorganización de Secretaría (ALTER & DROP)',
+                tag: 'ALTER TABLE (ADD)',
+                title: '7. Teléfono de Contacto en Alumnado',
+                points: 110,
+                context: 'Jefatura de Estudios solicita incorporar un teléfono de contacto urgente en la ficha de cada alumno.',
+                specs: [
+                    'Modifica la tabla <code>ALUMNADO</code> con <code>ALTER TABLE</code>.',
+                    'Añade (<code>ADD</code>) la columna <code>telefono</code> de tipo <code>VARCHAR(15)</code>.'
+                ],
+                hint: `ALTER TABLE ALUMNADO ADD telefono VARCHAR(15);`,
+                validateAndApply: (sql, db) => {
+                    if (!/alter\s+table\s+alumnado\b/.test(sql)) return { ok: false, msg: 'Debes modificar la tabla ALUMNADO.' };
+                    if (!/\badd\b/.test(sql)) return { ok: false, msg: 'Falta la cláusula ADD.' };
+                    if (!/\btelefono\b.*\bvarchar\s*\(\s*15\s*\)/.test(sql)) return { ok: false, msg: 'Añade la columna "telefono VARCHAR(15)".' };
+
+                    if (db.ALUMNADO) {
+                        db.ALUMNADO.columns.push({ name: 'telefono', type: 'VARCHAR(15)', constraints: [], isNew: true });
+                    }
+                    return { ok: true, msg: 'Columna "telefono" añadida a ALUMNADO.' };
+                }
+            },
+            {
+                id: 8,
+                service: 'Bloque II · Reorganización de Secretaría (ALTER & DROP)',
+                tag: 'ALTER TABLE (ADD CONSTRAINT)',
+                title: '8. Unicidad en Títulos de Módulos',
+                points: 120,
+                context: 'Para evitar duplicidades en los boletines de notas, garantiza mediante una restricción con nombre que no existan dos módulos con el mismo título.',
+                specs: [
+                    'Modifica la tabla <code>MODULOS</code> con <code>ALTER TABLE</code>.',
+                    'Añade la restricción: <code>ADD CONSTRAINT uq_titulo UNIQUE (titulo)</code>.'
+                ],
+                hint: `ALTER TABLE MODULOS ADD CONSTRAINT uq_titulo UNIQUE (titulo);`,
+                validateAndApply: (sql, db) => {
+                    if (!/alter\s+table\s+modulos\b/.test(sql)) return { ok: false, msg: 'Debes apuntar a la tabla MODULOS.' };
+                    if (!/add\s+constraint\s+uq_titulo\b/.test(sql)) return { ok: false, msg: 'Usa ADD CONSTRAINT uq_titulo.' };
+                    if (!/unique\s*\(\s*titulo\s*\)/.test(sql)) return { ok: false, msg: 'Falta UNIQUE (titulo).' };
+
+                    if (db.MODULOS) {
+                        const col = db.MODULOS.columns.find(c => c.name === 'titulo');
+                        if (col) {
+                            col.constraints.push('UNIQUE (uq_titulo)');
+                            col.isNew = true;
+                        }
+                    }
+                    return { ok: true, msg: 'Restricción "uq_titulo" aplicada sobre MODULOS.' };
+                }
+            },
+            {
+                id: 9,
+                service: 'Bloque II · Reorganización de Secretaría (ALTER & DROP)',
+                tag: 'ALTER TABLE (MODIFY)',
+                title: '9. Ampliación de Nombres de Departamento',
+                points: 115,
+                context: 'Algunos departamentos como "Administración de Sistemas Informáticos en Red" requieren más longitud. Amplía la columna <code>nombre</code> en <code>DEPARTAMENTOS</code>.',
+                specs: [
+                    'Usa <code>ALTER TABLE DEPARTAMENTOS</code>.',
+                    'Modifica (<code>MODIFY</code> o <code>ALTER COLUMN</code>) la columna <code>nombre</code> a <code>VARCHAR(80) NOT NULL</code>.'
+                ],
+                hint: `ALTER TABLE DEPARTAMENTOS MODIFY nombre VARCHAR(80) NOT NULL;`,
+                validateAndApply: (sql, db) => {
+                    if (!/alter\s+table\s+departamentos\b/.test(sql)) return { ok: false, msg: 'Debes modificar DEPARTAMENTOS.' };
+                    if (!/(modify|alter\s+column)\s+nombre\b/.test(sql)) return { ok: false, msg: 'Usa MODIFY nombre (o ALTER COLUMN nombre).' };
+                    if (!/varchar\s*\(\s*80\s*\)/.test(sql)) return { ok: false, msg: 'El nuevo tamaño debe ser VARCHAR(80).' };
+
+                    if (db.DEPARTAMENTOS) {
+                        const col = db.DEPARTAMENTOS.columns.find(c => c.name === 'nombre');
+                        if (col) {
+                            col.type = 'VARCHAR(80)';
+                            col.isNew = true;
+                        }
+                    }
+                    return { ok: true, msg: 'Columna "nombre" ampliada a VARCHAR(80).' };
+                }
+            },
+            {
+                id: 10,
+                service: 'Bloque II · Reorganización de Secretaría (ALTER & DROP)',
+                tag: 'ALTER TABLE (DROP COLUMN)',
+                title: '10. Protección de Datos: Retirada de Teléfono',
+                points: 115,
+                context: 'Siguiendo la normativa de privacidad del centro, los teléfonos pasan a gestionarse exclusivamente en Séneca. Elimina la columna <code>telefono</code> de <code>ALUMNADO</code>.',
+                specs: [
+                    'Usa <code>ALTER TABLE ALUMNADO</code>.',
+                    'Elimina la columna con <code>DROP COLUMN telefono</code>.'
+                ],
+                hint: `ALTER TABLE ALUMNADO DROP COLUMN telefono;`,
+                validateAndApply: (sql, db) => {
+                    if (!/alter\s+table\s+alumnado\b/.test(sql)) return { ok: false, msg: 'Debes apuntar a la tabla ALUMNADO.' };
+                    if (!/drop\s+(column\s+)?telefono\b/.test(sql)) return { ok: false, msg: 'Usa DROP COLUMN telefono.' };
+
+                    if (db.ALUMNADO) {
+                        db.ALUMNADO.columns = db.ALUMNADO.columns.filter(c => c.name !== 'telefono');
+                        db.ALUMNADO.flash = true;
+                    }
+                    return { ok: true, msg: 'Columna "telefono" eliminada de ALUMNADO.' };
+                }
+            },
+            {
+                id: 11,
+                service: 'Bloque II · Reorganización de Secretaría (ALTER & DROP)',
+                tag: 'DROP TABLE',
+                title: '11. Fin de Obras: Borrado de Aulas Provisionales',
+                points: 120,
+                context: 'Las obras del ala norte han finalizado con éxito. Elimina por completo la tabla auxiliar <code>AULAS_TEMP</code>.',
+                specs: [
+                    'Ejecuta <code>DROP TABLE AULAS_TEMP</code>.'
+                ],
+                hint: `DROP TABLE AULAS_TEMP;`,
+                validateAndApply: (sql, db) => {
+                    if (!/drop\s+table\s+(if\s+exists\s+)?aulas_temp\b/.test(sql)) return { ok: false, msg: 'Ejecuta DROP TABLE AULAS_TEMP;' };
+                    delete db.AULAS_TEMP;
+                    return { ok: true, msg: 'Tabla AULAS_TEMP eliminada definitivamente del esquema.' };
+                }
+            },
+
+            // --- BLOQUE III: GESTIÓN DE EXPEDIENTES (INSERT, UPDATE & DELETE) ---
+            {
+                id: 12,
+                service: 'Bloque III · Gestión de Expedientes (INSERT, UPDATE & DELETE)',
+                tag: 'INSERT INTO (Individual)',
+                title: '12. Alta del Departamento de Informática',
+                points: 110,
+                context: 'Comenzamos a poblar la base de datos del I.E.S. Jacarandá. Registra el Departamento de Informática y Comunicaciones ubicado en la segunda planta.',
+                specs: [
+                    'Inserta en <code>DEPARTAMENTOS</code> (<code>id_dept, nombre, planta</code>).',
+                    'Valores: <code>(1, \'Informática y Comunicaciones\', 2)</code>.'
+                ],
+                hint: `INSERT INTO DEPARTAMENTOS (id_dept, nombre, planta)\nVALUES (1, 'Informática y Comunicaciones', 2);`,
+                validateAndApply: (sql, db) => {
+                    if (!/insert\s+into\s+departamentos\b/.test(sql)) return { ok: false, msg: 'Usa INSERT INTO DEPARTAMENTOS...' };
+                    if (!/inform[aá]tica\s+y\s+comunicaciones/.test(sql)) return { ok: false, msg: 'El nombre debe ser \'Informática y Comunicaciones\'.' };
+                    if (!/\b1\b/.test(sql) || !/\b2\b/.test(sql)) return { ok: false, msg: 'Verifica id_dept = 1 y planta = 2.' };
+
+                    if (db.DEPARTAMENTOS) {
+                        db.DEPARTAMENTOS.rows = [
+                            { id_dept: 1, nombre: 'Informática y Comunicaciones', planta: 2, _flash: true }
+                        ];
+                    }
+                    // Precargamos también los módulos del ciclo para enriquecer el contexto
+                    if (db.MODULOS && db.MODULOS.rows.length === 0) {
+                        db.MODULOS.rows = [
+                            { cod_mod: 'BDAT', titulo: 'Bases de Datos', horas: 192, curso: 1, _flash: false },
+                            { cod_mod: 'PROG', titulo: 'Programación', horas: 256, curso: 1, _flash: false }
+                        ];
+                    }
+                    return { ok: true, msg: 'Departamento de Informática registrado correctamente.' };
+                }
+            },
+            {
+                id: 13,
+                service: 'Bloque III · Gestión de Expedientes (INSERT, UPDATE & DELETE)',
+                tag: 'INSERT INTO (Múltiple)',
+                title: '13. Matriculación de Nuevos Alumnos',
+                points: 135,
+                context: 'Dos estudiantes de 1º de DAM/ASIR formalizan su matrícula hoy en Secretaría. Insértalos en una sola sentencia.',
+                specs: [
+                    'Inserta en <code>ALUMNADO</code> (<code>nia, nombre, localidad, edad</code>):',
+                    'Fila 1: <code>(1001, \'Lucía Carmona\', \'Brenes\', 19)</code>',
+                    'Fila 2: <code>(1002, \'Álvaro Naranjo\', \'Villaverde del Río\', 20)</code>'
+                ],
+                hint: `INSERT INTO ALUMNADO (nia, nombre, localidad, edad)\nVALUES\n  (1001, 'Lucía Carmona', 'Brenes', 19),\n  (1002, 'Álvaro Naranjo', 'Villaverde del Río', 20);`,
+                validateAndApply: (sql, db) => {
+                    if (!/insert\s+into\s+alumnado\b/.test(sql)) return { ok: false, msg: 'Usa INSERT INTO ALUMNADO...' };
+                    if (!/luc[ií]a\s+carmona/.test(sql) || !/[aá]lvaro\s+naranjo/.test(sql)) return { ok: false, msg: 'Debes insertar tanto a Lucía Carmona como a Álvaro Naranjo.' };
+                    if (!/\)\s*,\s*\(/.test(sql)) return { ok: false, msg: 'Separa ambas tuplas con una coma: (...), (...).' };
+
+                    if (db.ALUMNADO) {
+                        db.ALUMNADO.rows = [
+                            { nia: 1001, nombre: 'Lucía Carmona', localidad: 'Brenes', edad: 19, _flash: true },
+                            { nia: 1002, nombre: 'Álvaro Naranjo', localidad: 'Villaverde del Río', edad: 20, _flash: true }
+                        ];
+                    }
+                    return { ok: true, msg: '¡Alumnos matriculados en el censo del I.E.S. Jacarandá!' };
+                }
+            },
+            {
+                id: 14,
+                service: 'Bloque III · Gestión de Expedientes (INSERT, UPDATE & DELETE)',
+                tag: 'UPDATE ... WHERE',
+                title: '14. Cambio de Domicilio a Cantillana',
+                points: 125,
+                context: 'El alumno <strong>Álvaro Naranjo</strong> (<code>nia = 1002</code>) comunica su cambio de residencia desde Villaverde del Río a <code>Cantillana</code>. Actualiza su ficha.',
+                specs: [
+                    'Usa <code>UPDATE ALUMNADO</code>.',
+                    'Establece <code>SET localidad = \'Cantillana\'</code>.',
+                    'Filtra por <code>WHERE nia = 1002</code>.'
+                ],
+                hint: `UPDATE ALUMNADO\nSET localidad = 'Cantillana'\nWHERE nia = 1002;`,
+                validateAndApply: (sql, db) => {
+                    if (!/update\s+alumnado\b/.test(sql)) return { ok: false, msg: 'Usa UPDATE ALUMNADO...' };
+                    if (!/\bwhere\b/.test(sql)) return { ok: false, msg: '¡Cuidado en Secretaría! Sin WHERE cambiarías la localidad de todo el alumnado.' };
+                    if (!/localidad\s*=\s*['"]cantillana['"]/.test(sql)) return { ok: false, msg: 'Establece SET localidad = \'Cantillana\'.' };
+                    if (!/where\s+nia\s*=\s*1002\b/.test(sql)) return { ok: false, msg: 'Filtra exactamente por WHERE nia = 1002.' };
+
+                    if (db.ALUMNADO) {
+                        const row = db.ALUMNADO.rows.find(r => r.nia === 1002);
+                        if (row) {
+                            row.localidad = 'Cantillana';
+                            row._flash = true;
+                        }
+                    }
+                    return { ok: true, msg: 'Localidad de Álvaro Naranjo actualizada a Cantillana.' };
+                }
+            },
+            {
+                id: 15,
+                service: 'Bloque III · Gestión de Expedientes (INSERT, UPDATE & DELETE)',
+                tag: 'DELETE FROM ... WHERE',
+                title: '15. Traslado de Expediente Académico',
+                points: 150,
+                context: 'La alumna con <code>nia = 1001</code> ha solicitado traslado de expediente a otro centro. Elimina su registro activo de la tabla <code>ALUMNADO</code>.',
+                specs: [
+                    'Usa <code>DELETE FROM ALUMNADO</code>.',
+                    'Filtra estrictamente con <code>WHERE nia = 1001</code>.'
+                ],
+                hint: `DELETE FROM ALUMNADO\nWHERE nia = 1001;`,
+                validateAndApply: (sql, db) => {
+                    if (!/delete\s+from\s+alumnado\b/.test(sql)) return { ok: false, msg: 'Usa DELETE FROM ALUMNADO...' };
+                    if (!/\bwhere\b/.test(sql)) return { ok: false, msg: '¡PELIGRO! Sin WHERE vaciarías toda la tabla ALUMNADO.' };
+                    if (!/where\s+nia\s*=\s*1001\b/.test(sql)) return { ok: false, msg: 'La condición debe ser WHERE nia = 1001.' };
+
+                    if (db.ALUMNADO) {
+                        db.ALUMNADO.rows = db.ALUMNADO.rows.filter(r => r.nia !== 1001);
+                        db.ALUMNADO.flash = true;
+                    }
+                    return { ok: true, msg: '¡Expediente tramitado! Has completado los 15 trámites SQL de la Secretaría del I.E.S. Jacarandá.' };
+                }
+            }
+        ];
+
+        // =========================================================================
+        // ESTADO GLOBAL Y PERSISTENCIA (PROGRESO + BD + HISTORIAL SQL)
+        // =========================================================================
+        let state = {
+            currentIndex: 0,
+            completedIds: [],
+            points: 0,
+            activeTab: 'schema', // 'schema' | 'data' | 'history'
+            historyFilter: 'ALL', // 'ALL' | 'OK' | 'ERR'
+            history: [], // { id, time, orderId, orderTitle, status: 'OK'|'ERR', sql, note }
+            db: {}
+        };
+
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem('ies_jacaranda_sql_state_v1');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.currentIndex = parsed.currentIndex ?? 0;
+                    state.completedIds = parsed.completedIds ?? [];
+                    state.points = parsed.points ?? 0;
+                    state.history = Array.isArray(parsed.history) ? parsed.history : [];
+                }
+            } catch (e) {
+                console.warn('No se pudo cargar el estado previo:', e);
+            }
+            rebuildDatabase();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('ies_jacaranda_sql_state_v1', JSON.stringify({
+                    currentIndex: state.currentIndex,
+                    completedIds: state.completedIds,
+                    points: state.points,
+                    history: state.history
+                }));
+            } catch (e) {
+                console.warn('No se pudo guardar el estado:', e);
+            }
+        }
+
+        function rebuildDatabase() {
+            state.db = {};
+            for (let i = 0; i < ORDERS.length; i++) {
+                const ord = ORDERS[i];
+                if (i < state.currentIndex || state.completedIds.includes(ord.id)) {
+                    ord.validateAndApply(normalizeSQL(ord.hint), state.db);
+                }
+            }
+            Object.values(state.db).forEach(tbl => {
+                tbl.flash = false;
+                tbl.columns.forEach(c => c.isNew = false);
+                tbl.rows.forEach(r => delete r._flash);
+            });
+        }
+
+        // =========================================================================
+        // RENDERIZADO DE INTERFAZ
+        // =========================================================================
+        function renderAll() {
+            renderTopBar();
+            renderOrderCard();
+            renderArchiver();
+            renderHistoryView();
+        }
+
+        function renderTopBar() {
+            const currentOrder = ORDERS[state.currentIndex];
+            document.getElementById('service-subtitle').textContent = `I.E.S. Jacarandá · Brenes — ${currentOrder.service.split('·')[0].trim()}`;
+            document.getElementById('stars-counter').textContent = `${state.points} XP`;
+            document.getElementById('completed-fraction').textContent = `${state.completedIds.length}/${ORDERS.length}`;
+            document.getElementById('header-history-count').textContent = state.history.length;
+            document.getElementById('tab-history-badge').textContent = state.history.length;
+
+            // Stepper horizontal 1..15
+            const stepper = document.getElementById('orders-stepper');
+            stepper.innerHTML = '';
+
+            ORDERS.forEach((ord, idx) => {
+                const isDone = state.completedIds.includes(ord.id);
+                const isCurrent = idx === state.currentIndex;
+
+                const btn = document.createElement('button');
+                btn.onclick = () => selectOrder(idx);
+                btn.title = `Trámite #${ord.id}: ${ord.title}`;
+
+                let classes = 'w-7 h-7 rounded-full font-mono text-xs font-bold flex items-center justify-center transition cursor-pointer shrink-0 border ';
+                if (isCurrent) {
+                    classes += 'bg-jacaranda text-white border-jacaranda ring-2 ring-jacaranda/30 scale-105';
+                } else if (isDone) {
+                    classes += 'bg-jacarandaLight text-jacaranda border-jacaranda/40 hover:bg-jacaranda hover:text-white';
+                } else {
+                    classes += 'bg-cream text-muted border-line hover:border-ink/40 hover:text-ink';
+                }
+
+                btn.className = classes;
+                btn.innerHTML = isDone && !isCurrent ? '<i class="fa-solid fa-check text-[10px]"></i>' : ord.id;
+                stepper.appendChild(btn);
+            });
+        }
+
+        function renderOrderCard() {
+            const ord = ORDERS[state.currentIndex];
+            const isDone = state.completedIds.includes(ord.id);
+
+            document.getElementById('order-number-badge').textContent = `Trámite #${String(ord.id).padStart(2, '0')}`;
+            document.getElementById('order-tag').textContent = ord.tag;
+            document.getElementById('order-points').textContent = `+${ord.points} XP`;
+            document.getElementById('order-title').textContent = ord.title;
+            document.getElementById('order-context').innerHTML = ord.context;
+
+            const doneBadge = document.getElementById('order-completed-badge');
+            if (isDone) doneBadge.classList.remove('hidden');
+            else doneBadge.classList.add('hidden');
+
+            const checklist = document.getElementById('order-checklist');
+            checklist.innerHTML = ord.specs.map(spec => `
+                <li class="flex items-start gap-2.5">
+                    <span class="mt-0.5 w-4 h-4 rounded flex items-center justify-center shrink-0 border ${
+                        isDone 
+                            ? 'bg-jacaranda border-jacaranda text-white' 
+                            : 'bg-paper border-line text-transparent'
+                    }">
+                        <i class="fa-solid fa-check text-[9px]"></i>
+                    </span>
+                    <span class="${isDone ? 'line-through text-muted' : 'text-ink'}">${spec}</span>
+                </li>
+            `).join('');
+
+            document.getElementById('chef-hint-code').textContent = ord.hint;
+            document.getElementById('chef-hint-box').classList.add('hidden');
+            document.getElementById('feedback-banner').classList.add('hidden');
+
+            const editor = document.getElementById('sql-input');
+            editor.value = isDone ? ord.hint : '';
+        }
+
+        function renderArchiver() {
+            const tables = Object.keys(state.db);
+            document.getElementById('tables-count-pill').textContent = `${tables.length} ${tables.length === 1 ? 'tabla activa' : 'tablas activas'}`;
+
+            let totalRows = 0;
+            tables.forEach(t => { totalRows += (state.db[t].rows?.length || 0); });
+            document.getElementById('total-rows-badge').textContent = totalRows;
+
+            renderSchemaView(tables);
+            renderDataView(tables);
+        }
+
+        function renderSchemaView(tables) {
+            const container = document.getElementById('view-schema');
+            if (tables.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-16 text-center border border-dashed border-line rounded-2xl bg-cream/50">
+                        <i class="fa-solid fa-folder-open text-3xl text-jacaranda/50 mb-3"></i>
+                        <p class="font-serif text-base font-medium text-ink">La base de datos ies_jacaranda_db está vacía</p>
+                        <p class="text-xs text-muted mt-1">Ejecuta el Trámite #01 para crear la primera tabla del instituto.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = tables.map(tName => {
+                const tbl = state.db[tName];
+                const cardFlash = tbl.flash ? 'leaf-flash border-jacaranda' : 'border-line';
+
+                const colsHtml = tbl.columns.map(col => {
+                    const badges = col.constraints.map(c => {
+                        let style = 'bg-sand text-ink border-line';
+                        if (c === 'PK') style = 'bg-amber-50 text-saffron border-amber-300';
+                        else if (c.startsWith('FK')) style = 'bg-blossomLight text-blossom border-blossom/30';
+                        else if (c.includes('UNIQUE') || c.startsWith('CHECK')) style = 'bg-jacarandaLight text-jacaranda border-jacaranda/30';
+                        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold border ${style}">${c}</span>`;
+                    }).join(' ');
+
+                    return `
+                        <tr class="border-b border-line/70 last:border-0 ${col.isNew ? 'leaf-flash' : ''}">
+                            <td class="py-2 px-3 font-mono text-xs font-semibold text-ink">${col.name}</td>
+                            <td class="py-2 px-2 font-mono text-[11px] text-jacaranda font-medium">${col.type}</td>
+                            <td class="py-2 px-3 text-right space-x-1">${badges || '<span class="text-[11px] text-muted">—</span>'}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-cream/60 border ${cardFlash} rounded-xl overflow-hidden shadow-2xs">
+                        <div class="bg-sand px-3.5 py-2.5 border-b border-line flex items-center justify-between">
+                            <span class="font-mono text-xs font-bold text-ink flex items-center gap-2">
+                                <i class="fa-solid fa-table text-jacaranda"></i> ${tName}
+                            </span>
+                            <span class="font-mono text-[11px] text-muted">${tbl.columns.length} cols</span>
+                        </div>
+                        <div class="overflow-x-auto bg-paper">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="text-[10px] font-mono uppercase text-muted border-b border-line bg-cream/40">
+                                        <th class="py-1.5 px-3">Columna</th>
+                                        <th class="py-1.5 px-2">Tipo</th>
+                                        <th class="py-1.5 px-3 text-right">Reglas</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${colsHtml}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderDataView(tables) {
+            const container = document.getElementById('view-data');
+            if (tables.length === 0) {
+                container.innerHTML = `
+                    <div class="py-16 text-center border border-dashed border-line rounded-2xl bg-cream/50">
+                        <p class="font-serif text-base text-ink">Aún no hay tablas ni expedientes cargados.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = tables.map(tName => {
+                const tbl = state.db[tName];
+                const hasRows = tbl.rows && tbl.rows.length > 0;
+
+                if (!hasRows) {
+                    return `
+                        <div class="border border-line rounded-xl p-4 bg-cream/40 flex items-center justify-between">
+                            <span class="font-mono text-xs font-bold text-ink"><i class="fa-solid fa-table mr-2 text-muted"></i>${tName}</span>
+                            <span class="text-xs text-muted italic">Sin registros insertados todavía (0 filas)</span>
+                        </div>
+                    `;
+                }
+
+                const headers = tbl.columns.map(c => `<th class="py-2 px-3 font-mono text-[11px] font-bold text-ink text-left">${c.name}</th>`).join('');
+                const bodyRows = tbl.rows.map(row => {
+                    const cells = tbl.columns.map(c => {
+                        const val = row[c.name] !== undefined ? row[c.name] : 'NULL';
+                        return `<td class="py-2 px-3 font-mono text-xs text-ink">${val}</td>`;
+                    }).join('');
+                    return `<tr class="border-t border-line ${row._flash ? 'leaf-flash' : ''}">${cells}</tr>`;
+                }).join('');
+
+                return `
+                    <div class="border border-line rounded-xl overflow-hidden bg-paper">
+                        <div class="bg-sand px-4 py-2 border-b border-line flex items-center justify-between">
+                            <span class="font-mono text-xs font-bold text-ink"><i class="fa-solid fa-table-cells text-terracotta mr-2"></i>${tName}</span>
+                            <span class="font-mono text-[11px] text-muted">${tbl.rows.length} registro(s)</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full border-collapse">
+                                <thead class="bg-cream/60"><tr>${headers}</tr></thead>
+                                <tbody>${bodyRows}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // RENDERIZADO Y FUNCIONES DEL HISTORIAL SQL
+        // =========================================================================
+        function recordHistoryEntry(order, rawSql, isOk, feedbackMsg) {
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0]; // HH:MM:SS
+
+            const entry = {
+                seq: state.history.length + 1,
+                time: timeStr,
+                orderId: order.id,
+                orderTitle: order.title,
+                status: isOk ? 'OK' : 'ERR',
+                sql: rawSql.trim(),
+                note: feedbackMsg
+            };
+
+            state.history.unshift(entry); // Más reciente arriba
+            saveState();
+            renderTopBar();
+            renderHistoryView();
+        }
+
+        function renderHistoryView() {
+            const listEl = document.getElementById('history-list');
+            const totalAll = state.history.length;
+            const totalOk = state.history.filter(h => h.status === 'OK').length;
+            const totalErr = state.history.filter(h => h.status === 'ERR').length;
+
+            document.getElementById('hcount-all').textContent = totalAll;
+            document.getElementById('hcount-ok').textContent = totalOk;
+            document.getElementById('hcount-err').textContent = totalErr;
+
+            const filtered = state.history.filter(item => {
+                if (state.historyFilter === 'ALL') return true;
+                return item.status === state.historyFilter;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="py-14 text-center border border-dashed border-line rounded-2xl bg-cream/50">
+                        <i class="fa-solid fa-clock-rotate-left text-3xl text-blossom/40 mb-2"></i>
+                        <p class="font-serif text-base text-ink">No hay sentencias registradas en esta vista</p>
+                        <p class="text-xs text-muted mt-1">Cada consulta SQL que ejecutes quedará guardada aquí con su hora y resultado.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map((item, idx) => {
+                const isOk = item.status === 'OK';
+                const badgeHtml = isOk
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-jacarandaLight text-jacaranda border border-jacaranda/30"><i class="fa-solid fa-check mr-1"></i>VÁLIDA</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-terraLight text-terracotta border border-terracotta/30"><i class="fa-solid fa-xmark mr-1"></i>ERROR</span>`;
+
+                return `
+                    <div class="border border-line rounded-xl bg-cream/50 overflow-hidden shadow-2xs">
+                        <div class="px-3.5 py-2 bg-sand/70 border-b border-line flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-[11px] font-bold text-muted">#${item.seq}</span>
+                                ${badgeHtml}
+                                <span class="text-xs font-semibold text-ink truncate max-w-[230px] sm:max-w-xs">${item.orderTitle}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-[11px] text-muted"><i class="fa-regular fa-clock mr-1"></i>${item.time}</span>
+                                <button onclick="loadHistoryIntoEditor(${item.seq})" title="Cargar esta sentencia en el editor" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-paper hover:bg-jacaranda hover:text-white text-ink border border-line transition cursor-pointer">
+                                    <i class="fa-solid fa-arrow-up-left-from-circle mr-1"></i>Cargar
+                                </button>
+                                <button onclick="copyHistorySQL(${item.seq})" title="Copiar SQL al portapapeles" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-paper hover:bg-blossom hover:text-white text-ink border border-line transition cursor-pointer">
+                                    <i class="fa-regular fa-copy mr-1"></i>Copiar
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-[#F7F3EB]">
+                            <pre class="font-mono text-xs text-ink whitespace-pre-wrap overflow-x-auto leading-relaxed">${escapeHtml(item.sql)}</pre>
+                        </div>
+                        <div class="px-3.5 py-1.5 bg-paper border-t border-line/70 text-[11px] ${isOk ? 'text-jacaranda' : 'text-terracotta'}">
+                            ${escapeHtml(item.note)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setHistoryFilter(filter) {
+            state.historyFilter = filter;
+            document.querySelectorAll('.hfilter-btn').forEach(btn => {
+                btn.classList.remove('bg-ink', 'text-white');
+                btn.classList.add('bg-paper', 'border', 'border-line');
+            });
+            const activeBtn = document.getElementById(`hfilter-${filter}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-paper', 'border', 'border-line');
+                activeBtn.classList.add('bg-ink', 'text-white');
+            }
+            renderHistoryView();
+        }
+
+        function loadHistoryIntoEditor(seq) {
+            const entry = state.history.find(h => h.seq === seq);
+            if (!entry) return;
+            const editor = document.getElementById('sql-input');
+            editor.value = entry.sql;
+            editor.focus();
+            showToast(`Sentencia #${seq} cargada en el cuaderno SQL`);
+        }
+
+        function copyHistorySQL(seq) {
+            const entry = state.history.find(h => h.seq === seq);
+            if (!entry) return;
+            const temp = document.createElement('textarea');
+            temp.value = entry.sql;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`Sentencia #${seq} copiada al portapapeles`);
+        }
+
+        function clearHistoryLog() {
+            state.history = [];
+            saveState();
+            renderTopBar();
+            renderHistoryView();
+            showToast('Historial SQL vaciado');
+        }
+
+        function openHistoryDirectly() {
+            switchArchiverTab('history');
+            document.getElementById('tab-history').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // =========================================================================
+        // VALIDACIÓN SQL Y NAVEGACIÓN
+        // =========================================================================
+        function normalizeSQL(raw) {
+            return raw
+                .replace(/--.*$/gm, '')
+                .replace(/\/\*[\s\S]*?\*\//g, '')
+                .toLowerCase()
+                .replace(/\s+/g, ' ')
+                .replace(/;+\s*$/, '')
+                .trim();
+        }
+
+        function submitOrderSQL() {
+            const rawInput = document.getElementById('sql-input').value;
+            if (!rawInput.trim()) {
+                showFeedback(false, 'Cuaderno en Blanco', 'Escribe tu sentencia SQL antes de pulsar Ejecutar.', false);
+                return;
+            }
+
+            Object.values(state.db).forEach(tbl => {
+                tbl.flash = false;
+                tbl.columns.forEach(c => c.isNew = false);
+                tbl.rows.forEach(r => delete r._flash);
+            });
+
+            const normalized = normalizeSQL(rawInput);
+            const order = ORDERS[state.currentIndex];
+            const result = order.validateAndApply(normalized, state.db);
+
+            // Registrar siempre en el Historial SQL (tanto aciertos como errores)
+            recordHistoryEntry(order, rawInput, result.ok, result.msg);
+
+            if (result.ok) {
+                const firstTime = !state.completedIds.includes(order.id);
+                if (firstTime) {
+                    state.completedIds.push(order.id);
+                    state.points += order.points;
+                    saveState();
+                }
+
+                // Cambiar pestaña al resultado visual si no está mirando el historial
+                if (state.activeTab !== 'history') {
+                    switchArchiverTab(order.id >= 12 ? 'data' : 'schema');
+                }
+
+                renderTopBar();
+                renderOrderCard();
+                renderArchiver();
+
+                document.getElementById('sql-input').value = rawInput;
+
+                const bonus = firstTime ? ` (+${order.points} XP)` : '';
+                const hasNext = state.currentIndex < ORDERS.length - 1;
+                showFeedback(true, `¡Trámite Aprobado!${bonus}`, result.msg, hasNext);
+            } else {
+                showFeedback(false, 'Aviso de Secretaría', result.msg, false);
+            }
+        }
+
+        function showFeedback(isSuccess, title, message, showNextBtn) {
+            const banner = document.getElementById('feedback-banner');
+            const icon = document.getElementById('fb-icon');
+            const titleEl = document.getElementById('fb-title');
+            const msgEl = document.getElementById('fb-message');
+            const nextContainer = document.getElementById('fb-next-container');
+
+            banner.classList.remove('hidden', 'bg-jacarandaLight', 'border-jacaranda/40', 'bg-terraLight', 'border-terracotta/40');
+
+            if (isSuccess) {
+                banner.classList.add('bg-jacarandaLight', 'border-jacaranda/40');
+                icon.innerHTML = '<i class="fa-solid fa-circle-check text-jacaranda"></i>';
+                titleEl.className = 'font-bold text-sm mb-0.5 text-jacaranda';
+                msgEl.className = 'text-xs sm:text-sm leading-relaxed text-ink';
+            } else {
+                banner.classList.add('bg-terraLight', 'border-terracotta/40');
+                icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-terracotta"></i>';
+                titleEl.className = 'font-bold text-sm mb-0.5 text-terracotta';
+                msgEl.className = 'text-xs sm:text-sm leading-relaxed text-ink';
+            }
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+
+            if (showNextBtn) nextContainer.classList.remove('hidden');
+            else nextContainer.classList.add('hidden');
+        }
+
+        function selectOrder(index) {
+            state.currentIndex = index;
+            rebuildDatabase();
+            saveState();
+            renderAll();
+            if (state.activeTab !== 'history') {
+                switchArchiverTab(ORDERS[index].id >= 12 ? 'data' : 'schema');
+            }
+        }
+
+        function goToNextOrder() {
+            if (state.currentIndex < ORDERS.length - 1) {
+                selectOrder(state.currentIndex + 1);
+            }
+        }
+
+        function switchArchiverTab(tab) {
+            state.activeTab = tab;
+            const tabs = ['schema', 'data', 'history'];
+            const titleEl = document.getElementById('archiver-title');
+            const subEl = document.getElementById('archiver-subtitle');
+
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const view = document.getElementById(`view-${t}`);
+                if (t === tab) {
+                    btn.className = 'archiver-tab px-3.5 sm:px-4 py-2.5 rounded-t-xl font-semibold text-xs sm:text-sm border border-b-0 border-line bg-paper text-ink shadow-2xs transition flex items-center gap-2 cursor-pointer relative top-[1px] z-10 whitespace-nowrap';
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = 'archiver-tab px-3.5 sm:px-4 py-2.5 rounded-t-xl font-medium text-xs sm:text-sm border border-b-0 border-line bg-sand/80 text-muted hover:text-ink transition flex items-center gap-2 cursor-pointer whitespace-nowrap';
+                    view.classList.add('hidden');
+                }
+            });
+
+            if (tab === 'schema') {
+                titleEl.textContent = 'Archivo Académico · Esquema';
+                subEl.textContent = 'Estructura de tablas, tipos de datos y restricciones activas en ies_jacaranda_db.';
+            } else if (tab === 'data') {
+                titleEl.textContent = 'Archivo Académico · Registros';
+                subEl.textContent = 'Filas almacenadas actualmente en las tablas del I.E.S. Jacarandá.';
+            } else {
+                titleEl.textContent = 'Historial de Sentencias SQL';
+                subEl.textContent = 'Registro cronológico de todas tus consultas ejecutadas (válidas y con error).';
+                renderHistoryView();
+            }
+        }
+
+        function toggleChefHint() {
+            document.getElementById('chef-hint-box').classList.toggle('hidden');
+        }
+
+        function clearSqlEditor() {
+            const input = document.getElementById('sql-input');
+            input.value = '';
+            document.getElementById('feedback-banner').classList.add('hidden');
+            input.focus();
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+        }
+
+        // Atajos de teclado
+        document.getElementById('sql-input').addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                submitOrderSQL();
+            }
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const el = e.target;
+                const s = el.selectionStart;
+                const end = el.selectionEnd;
+                el.value = el.value.substring(0, s) + '  ' + el.value.substring(end);
+                el.selectionStart = el.selectionEnd = s + 2;
+            }
+        });
+
+        // Modal de reinicio
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+        function confirmFullReset() {
+            localStorage.removeItem('ies_jacaranda_sql_state_v1');
+            state = {
+                currentIndex: 0,
+                completedIds: [],
+                points: 0,
+                activeTab: 'schema',
+                historyFilter: 'ALL',
+                history: [],
+                db: {}
+            };
+            closeResetModal();
+            switchArchiverTab('schema');
+            renderAll();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedState();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
